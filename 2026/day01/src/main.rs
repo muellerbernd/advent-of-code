@@ -27,7 +27,6 @@ fn task2(ids: &IndexMap<i32, i32>) -> i32 {
     return res;
 }
 
-
 fn main() {
     let file_path = "../inputs/aoc_01.txt";
     // let file_path = "test_input.txt";
