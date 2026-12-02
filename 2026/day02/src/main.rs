@@ -1,20 +1,59 @@
 use std::fs::read_to_string;
 
-fn task1(waypoints: &Vec<char>, program: &Vec<char>) -> Option<usize> {
-    let len = waypoints.len();
-    let mut pos = 0;
-    let mut res = 0;
-    for &goal in program {
-        let target = waypoints.iter().position(|&w| w == goal)?;
-        let dist = (target + len - pos - 1) % len + 1;
-        res += dist;
-        pos = target;
-    }
-    Some(res)
+fn get_dist_matr() -> Vec<Vec<usize>> {
+    let c_vec: Vec<char> = "roygbv".chars().collect();
+    let n = c_vec.len();
+    let matr: Vec<Vec<usize>> = (0..n)
+        .map(|start| {
+            (0..n)
+                .map(|target| {
+                    if start == target {
+                        n
+                    } else {
+                        (target + n - start) % n
+                    }
+                })
+                .collect()
+        })
+        .collect();
+    matr
 }
 
-fn task2(ids: &Vec<char>) -> i32 {
-    return 0;
+fn task1(program: &str) -> usize {
+    let matrix = get_dist_matr();
+    let source: Vec<char> = "roygbv".chars().collect();
+
+    let mut current = 0; // Start at 'r'
+    let mut total = 0;
+
+    for character in program.chars() {
+        let target = source
+            .iter()
+            .position(|&c| c == character)
+            .expect("Character not found in source");
+
+        total += matrix[current][target];
+        current = target;
+    }
+
+    total
+}
+
+fn task2(program: &str) -> (String, usize) {
+    let source: Vec<char> = "roygbv".chars().collect();
+    let mut counts = [0usize; 6];
+    for character in program.chars() {
+        let index = source.iter().position(|&c| c == character).unwrap();
+        counts[index] += 1;
+    }
+    let mut sorted = String::with_capacity(program.len());
+    for i in [0, 5, 4, 3, 2, 1] {
+        for _ in 0..counts[i] {
+            sorted.push(source[i]);
+        }
+    }
+    let score = task1(&sorted);
+    (sorted, score)
 }
 
 fn main() {
@@ -23,11 +62,13 @@ fn main() {
 
     let raw_input: String =
         read_to_string(file_path).expect("Should have been able to read the file");
-    let waypoints: Vec<char> = "roygbv".chars().collect();
-    let program: Vec<char> = raw_input.lines().next().unwrap_or("").chars().collect();
+    let program = raw_input.lines().next().unwrap_or("");
 
-    let task1_solution = task1(&waypoints, &program);
-    println!("nugget says 'task1 solution is {}'", task1_solution.unwrap());
-    // let task2_solution = task2(&parsed_ids);
-    // println!("nugget says 'task2 solution is {}'", task2_solution);
+    let task1_solution = task1(&program);
+    println!("nugget says 'task1 solution is {}'", task1_solution);
+    let (best_program, task2_solution) = task2(program);
+    println!(
+        "nugget says 'task2 solution is {} with best program {}'",
+        task2_solution, best_program
+    );
 }
